@@ -1,20 +1,32 @@
 {
   "expo": {
-    "name": "IT313_Flores_ZyraNadine_TutorHub",
-    "slug": "IT313_Flores_ZyraNadine_TutorHub",
+    "name": "TutorHub",
+    "slug": "tutorhub-cdo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1A1751"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.flores.tutorhub",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "TutorHub needs camera access so you can take a profile photo.",
+        "NSPhotoLibraryUsageDescription": "TutorHub needs photo library access so you can choose a profile photo.",
+        "NSLocationWhenInUseUsageDescription": "TutorHub checks your location to verify you are within 200 m of the tutoring room when checking in."
+      }
     },
     "android": {
+      "package": "com.flores.tutorhub",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A1751"
       },
       "predictiveBackGestureEnabled": false
     },
