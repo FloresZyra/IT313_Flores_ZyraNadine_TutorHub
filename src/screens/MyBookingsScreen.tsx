@@ -78,10 +78,15 @@ export function MyBookingsScreen({ navigation }: Props) {
             <Text style={styles.rlsNote}>
               Only your own bookings appear here (RLS).
             </Text>
-          ) : null
+          ) : undefined
         }
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+            <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={() => {
+                refetch();
+                }}
+            />
         }
       />
     </View>
