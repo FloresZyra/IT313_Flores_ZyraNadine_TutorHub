@@ -46,7 +46,7 @@ function AppTabs() {
       })}
     >
       <Tab.Screen
-        name="Sesissions"
+        name="Sessions"
         component={SessionsScreen}
         options={{ title: 'TutorHub' }}
       />
