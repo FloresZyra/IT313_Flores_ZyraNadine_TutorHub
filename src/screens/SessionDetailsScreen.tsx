@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
@@ -13,6 +13,15 @@ import { StatusView } from '@/components/StatusView';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SessionDetails'>;
 
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 export function SessionDetailsScreen({ route, navigation }: Props) {
   const { sessionId } = route.params;
   const { data: sessions = [], isLoading } = useSessions();
@@ -21,6 +30,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
   const checkInMutation = useCheckIn();
 
   const [checkInMsg, setCheckInMsg] = useState<string | null>(null);
+  const [locationBlocked, setLocationBlocked] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
   const [reminderId, setReminderId] = useState<string | null>(null);
 
@@ -39,11 +49,17 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
   const handleCheckIn = async () => {
     if (!booking) return;
     setCheckInMsg(null);
+    setLocationBlocked(false);
     setCheckingIn(true);
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setCheckInMsg('Location permission denied. Enable it in Settings to check in.');
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (!perm.granted) {
+        setLocationBlocked(!perm.canAskAgain);
+        setCheckInMsg(
+          perm.canAskAgain
+            ? 'Location permission denied. Allow location access to check in.'
+            : 'Location permission blocked. Open Settings to allow it.'
+        );
         return;
       }
 
@@ -88,6 +104,13 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
       return;
     }
 
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('reminders', {
+        name: 'Session Reminders',
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    }
+
     const id = await Notifications.scheduleNotificationAsync({
       content: {
         title: `Upcoming Session: ${session.subject}`,
@@ -96,6 +119,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: 5,
+        channelId: Platform.OS === 'android' ? 'reminders' : undefined,
       },
     });
     setReminderId(id);
@@ -160,6 +184,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
                 loading={checkingIn || checkInMutation.isPending}
               />
             </View>
+            
             <View style={styles.actionCol}>
               <PrimaryButton
                 title={reminderId ? 'Cancel reminder' : 'Remind me'}
@@ -172,6 +197,15 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
           {checkInMsg ? (
             <View style={styles.msgBox}>
               <Text style={styles.msgText}>{checkInMsg}</Text>
+              {locationBlocked ? (
+                <View style={styles.settingsBtn}>
+                  <PrimaryButton
+                    title="Open Settings"
+                    variant="outline"
+                    onPress={() => Linking.openSettings()}
+                  />
+                </View>
+              ) : null}
             </View>
           ) : null}
 
@@ -221,6 +255,7 @@ const styles = StyleSheet.create({
   infoLabel: { fontSize: 12, color: '#64748B', fontWeight: '600' },
   infoValue: { fontSize: 15, color: '#0F172A', fontWeight: '700', marginTop: 2 },
   spacing: { marginTop: 12 },
+  settingsBtn: { marginTop: 10 },
   bookedSection: { marginTop: 20 },
   statusText: {
     textAlign: 'center',
