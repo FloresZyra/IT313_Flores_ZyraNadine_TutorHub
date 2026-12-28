@@ -64,3 +64,8 @@ values
  'Logic, sets, and proofs with step-by-step solutions.'),
 ('Database Systems', 'Ivan Garcia, BSIT 4', 'Programming', 'Sat', '08:00', '10:00', 'ICT Building, Lab 3', 8.4542, 124.6319, 7, '#DC2626',
  'ER diagrams, normalization, and SQL queries for your project.');
+
+grant usage on schema public to anon, authenticated;
+grant select on table public.sessions to anon, authenticated;
+grant select, insert, update, delete on table public.bookings to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
